@@ -29,12 +29,18 @@
   <!-- Blog (English) -->
   <url>
     <loc>https://koakumakitty.com/blog/</loc>
-    <lastmod>2026-01-11</lastmod>
+    <lastmod>2026-01-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   
   <!-- Blog Posts -->
+  <url>
+    <loc>https://koakumakitty.com/blog/posts/i-ching-manifest-tattoo-ancient-wisdom-for-modern-life-goals.html</loc>
+    <lastmod>2026-01-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
   <url>
     <loc>https://koakumakitty.com/blog/posts/i-ching-decoding-signs-of-a-toxic-relationship-from-your-baz.html</loc>
     <lastmod>2026-01-11</lastmod>
