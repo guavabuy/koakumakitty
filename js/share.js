@@ -94,16 +94,31 @@ const ShareUtils = {
      * @param {string} sectionId - 模块ID (bazi, name, yijing, daily, fengshui, marriage)
      * @returns {string} - 按钮HTML
      */
+    /**
+     * 按当前语言取按钮文字
+     * 复用 js/i18n.js 里已经写好的三种语言翻译（btn.like / btn.liked / btn.share）。
+     * @param {string} key - i18n.js 里的 key
+     * @param {string} fallback - 取不到翻译时用的中文原文
+     * @returns {string} 按钮文字（不带表情，表情由按钮自己的图标显示）
+     */
+    getLabel(key, fallback) {
+        if (typeof I18n === 'undefined' || typeof I18n.t !== 'function') return fallback;
+        const text = I18n.t(key);
+        if (!text || text === key) return fallback;
+        // i18n.js 里"分享结果"的翻译自带 📤，按钮已经有图标了，去掉避免出现两个
+        return text.replace(/^📤\s*/, '');
+    },
+
     createActionButtons(sectionId) {
         return `
             <div class="action-buttons" data-section="${sectionId}">
                 <button class="like-btn" onclick="ShareUtils.handleLike(this, '${sectionId}')">
                     <span class="like-icon">🤍</span>
-                    <span class="like-text">点赞</span>
+                    <span class="like-text">${this.getLabel('btn.like', '点赞')}</span>
                 </button>
                 <button class="share-btn" onclick="ShareUtils.handleShare('${sectionId}')">
                     <span class="share-icon">📤</span>
-                    <span class="share-text">分享结果</span>
+                    <span class="share-text">${this.getLabel('btn.share', '分享结果')}</span>
                 </button>
             </div>
         `;
@@ -120,11 +135,11 @@ const ShareUtils = {
         if (isLiked) {
             button.classList.remove('liked');
             button.querySelector('.like-icon').textContent = '🤍';
-            button.querySelector('.like-text').textContent = '点赞';
+            button.querySelector('.like-text').textContent = this.getLabel('btn.like', '点赞');
         } else {
             button.classList.add('liked');
             button.querySelector('.like-icon').textContent = '💖';
-            button.querySelector('.like-text').textContent = '已赞';
+            button.querySelector('.like-text').textContent = this.getLabel('btn.liked', '已赞');
 
             // 添加动画效果
             button.classList.add('like-animate');
