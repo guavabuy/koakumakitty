@@ -953,11 +953,12 @@ ${weakElements.map(el => elementRemedies[el]).join('\n\n')}
             </div>
         `;
 
+        // 解读文案用换行分段。浏览器默认把换行当空格，所以加 white-space: pre-line 让分段显示出来（三种语言都加）
         interpretations.forEach(interp => {
             html += `
                 <div class="analysis-card">
                     <h4>${isJa ? this.translateInterpTitleJa(interp.title) : interp.title}</h4>
-                    <p${isEn ? ' style="white-space: pre-line;"' : ''}>${isJa ? this.translateInterpContentJa(interp.content) : interp.content}</p>
+                    <p style="white-space: pre-line;">${isJa ? this.translateInterpContentJa(interp.content) : interp.content}</p>
                 </div>
             `;
         });
