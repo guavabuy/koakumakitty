@@ -226,13 +226,26 @@ class SeoAutomator {
         if (!contentDiv) return;
 
         // 1. Auto-Linking
-        this.linkKeywords(contentDiv);
+        this.linkKeywords(contentDiv, lang);
 
         // 2. Inject CTA at the end
         this.injectCta(contentDiv, lang);
     }
 
-    linkKeywords(rootNode) {
+    /**
+     * 把工具链接换成当前语言的版本
+     * 例如英文文章里 '/#bazi' → '/en/#bazi'，这样读者点进去是英文版工具，不是中文首页
+     * @param {string} url - 关键词表里的地址（以 /# 开头）
+     * @param {string} lang - 'zh' | 'en' | 'ja'
+     * @returns {string} 对应语言的地址
+     */
+    localizeUrl(url, lang) {
+        if (lang === 'en') return '/en' + url;
+        if (lang === 'ja') return '/ja' + url;
+        return url;
+    }
+
+    linkKeywords(rootNode, lang) {
         const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, null, false);
         const nodesToReplace = [];
 
@@ -268,7 +281,7 @@ class SeoAutomator {
             fragment.appendChild(document.createTextNode(parts[0]));
             
             const link = document.createElement('a');
-            link.href = url;
+            link.href = this.localizeUrl(url, lang || this.getLanguage());
             link.textContent = match; // Use the actual text found (preserves case)
             link.style.cssText = 'color: #ff69b4; text-decoration: underline; font-weight: 500;';
             fragment.appendChild(link);
