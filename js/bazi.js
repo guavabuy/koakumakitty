@@ -20,6 +20,16 @@ import ChineseCalendar, {
 } from './core/calendar.js';
 import { DaYunCalculator } from './core/dayun.js';
 import { LiuNianCalculator } from './core/liunian.js';
+// 英文版专用的解读文案（只有 /en/ 会用到，中文和日文不走这里）
+import {
+    generateInterpretationEn,
+    PILLAR_LABELS_EN,
+    elementEn,
+    tenGodShortEn,
+    describeQiYunEn,
+    describeDirectionEn,
+    ageRangeEn
+} from './core/bazi_reading_en.js';
 
 const BaZi = {
     // 引用核心模块的常量（保持向后兼容）
@@ -874,20 +884,25 @@ ${weakElements.map(el => elementRemedies[el]).join('\n\n')}
      * 渲染结果到页面
      */
     renderResult(result) {
-        const interpretations = this.generateInterpretation(result);
-        const pillars = result.pillars;
-        
         // 检测语言 - 保留中文命理符号
         const isEn = typeof I18n !== 'undefined' && I18n.isEnglish();
         const isJa = typeof I18n !== 'undefined' && I18n.isJapanese();
+
+        // 英文版直接用英文写好的解读；中文和日文还是走原来的生成逻辑
+        const interpretations = isEn ? generateInterpretationEn(result) : this.generateInterpretation(result);
+        const pillars = result.pillars;
         
         // 四柱标签翻译
         const pillarLabels = isJa 
             ? { year: '年柱', month: '月柱', day: '日柱', hour: '時柱' }
+            : isEn
+            ? PILLAR_LABELS_EN
             : { year: '年柱', month: '月柱', day: '日柱', hour: '时柱' };
         
         // 计数单位
         const countSuffix = isJa ? '個' : isEn ? '' : '个';
+        // 五行圆圈下面的文字：英文版在个数前加上英文名（例如 "Wood 2"），其他语言只显示个数
+        const elementCount = (el) => `${isEn ? elementEn(el) + ' ' : ''}${result.elements[el]}${countSuffix}`;
 
         // 四柱标签（保留中文）和五行都保留原样
         let html = `
@@ -917,23 +932,23 @@ ${weakElements.map(el => elementRemedies[el]).join('\n\n')}
             <div class="wuxing-chart">
                 <div class="wuxing-item">
                     <div class="wuxing-symbol wood">木</div>
-                    <div class="wuxing-count">${result.elements['木']}${countSuffix}</div>
+                    <div class="wuxing-count">${elementCount('木')}</div>
                 </div>
                 <div class="wuxing-item">
                     <div class="wuxing-symbol fire">火</div>
-                    <div class="wuxing-count">${result.elements['火']}${countSuffix}</div>
+                    <div class="wuxing-count">${elementCount('火')}</div>
                 </div>
                 <div class="wuxing-item">
                     <div class="wuxing-symbol earth">土</div>
-                    <div class="wuxing-count">${result.elements['土']}${countSuffix}</div>
+                    <div class="wuxing-count">${elementCount('土')}</div>
                 </div>
                 <div class="wuxing-item">
                     <div class="wuxing-symbol metal">金</div>
-                    <div class="wuxing-count">${result.elements['金']}${countSuffix}</div>
+                    <div class="wuxing-count">${elementCount('金')}</div>
                 </div>
                 <div class="wuxing-item">
                     <div class="wuxing-symbol water">水</div>
-                    <div class="wuxing-count">${result.elements['水']}${countSuffix}</div>
+                    <div class="wuxing-count">${elementCount('水')}</div>
                 </div>
             </div>
         `;
@@ -941,8 +956,8 @@ ${weakElements.map(el => elementRemedies[el]).join('\n\n')}
         interpretations.forEach(interp => {
             html += `
                 <div class="analysis-card">
-                    <h4>${isJa ? this.translateInterpTitleJa(interp.title) : isEn ? this.translateInterpTitle(interp.title) : interp.title}</h4>
-                    <p>${isJa ? this.translateInterpContentJa(interp.content) : isEn ? this.translateInterpContent(interp.content) : interp.content}</p>
+                    <h4>${isJa ? this.translateInterpTitleJa(interp.title) : interp.title}</h4>
+                    <p${isEn ? ' style="white-space: pre-line;"' : ''}>${isJa ? this.translateInterpContentJa(interp.content) : interp.content}</p>
                 </div>
             `;
         });
@@ -1041,22 +1056,23 @@ ${weakElements.map(el => elementRemedies[el]).join('\n\n')}
                 <h4>🔮 ${isJa ? '大運推演' : isEn ? 'Da Yun (10-Year Luck Cycles)' : '大运推演'}</h4>
                 
                 <div class="qiyun-info">
-                    <p><strong>${isJa ? '起運情報：' : isEn ? 'Start Age:' : '起运信息：'}</strong>${isJa ? this.translateDaYunInfoJa(qiYun.explanation) : isEn ? this.translateDaYunInfo(qiYun.explanation) : qiYun.explanation}</p>
-                    <p><strong>${isJa ? '大運方向：' : isEn ? 'Direction:' : '大运方向：'}</strong>${isJa ? this.translateDaYunInfoJa(direction.explanation) : isEn ? this.translateDaYunInfo(direction.explanation) : direction.explanation}</p>
-                    <p class="rule-ref" style="font-size: 0.8rem; color: #888;">📚 ${isJa ? '規則出典：' : isEn ? 'Source:' : '规则来源：'}${direction.ruleRef}, ${qiYun.ruleRef}</p>
+                    <p><strong>${isJa ? '起運情報：' : isEn ? 'Start Age:' : '起运信息：'}</strong>${isJa ? this.translateDaYunInfoJa(qiYun.explanation) : isEn ? describeQiYunEn(qiYun) : qiYun.explanation}</p>
+                    <p><strong>${isJa ? '大運方向：' : isEn ? 'Direction:' : '大运方向：'}</strong>${isJa ? this.translateDaYunInfoJa(direction.explanation) : isEn ? describeDirectionEn(direction) : direction.explanation}</p>
+                    <p class="rule-ref" style="font-size: 0.8rem; color: #888;">📚 ${isJa ? '規則出典：' : isEn ? 'Source: ' : '规则来源：'}${direction.ruleRef}, ${qiYun.ruleRef}</p>
                 </div>
 
                 <div class="dayun-timeline" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
         `;
 
+        // 英文的十神名比中文长，英文版的格子放宽并撑满一行（见下面的 flex / min-width），中文和日文不变
         daYunList.forEach((dy, index) => {
             const isCurrent = currentDaYun && dy.step === currentDaYun.step;
             const stepLabel = isJa ? `第${dy.step}運` : isEn ? `Cycle ${dy.step}` : `第${dy.step}步`;
             const nowLabel = isJa ? '現在' : isEn ? 'Now' : '当前';
             html += `
                 <div class="dayun-item" style="
-                    flex: 0 0 calc(20% - 10px);
-                    min-width: 80px;
+                    flex: ${isEn ? '1 1' : '0 0'} calc(20% - 10px);
+                    min-width: ${isEn ? '100px' : '80px'};
                     padding: 10px;
                     border-radius: 8px;
                     text-align: center;
@@ -1066,8 +1082,8 @@ ${weakElements.map(el => elementRemedies[el]).join('\n\n')}
                 ">
                     <div style="font-size: 0.75rem; color: ${isCurrent ? 'rgba(255,255,255,0.8)' : '#888'};">${stepLabel}</div>
                     <div style="font-size: 1.2rem; font-weight: bold; margin: 5px 0;">${dy.pillar}</div>
-                    <div style="font-size: 0.8rem; color: ${isCurrent ? 'rgba(255,255,255,0.9)' : '#666'};">${dy.tenGod}</div>
-                    <div style="font-size: 0.7rem; margin-top: 5px;">${dy.ageRange}</div>
+                    <div style="font-size: 0.8rem; color: ${isCurrent ? 'rgba(255,255,255,0.9)' : '#666'};">${isEn ? tenGodShortEn(dy.tenGod) : dy.tenGod}</div>
+                    <div style="font-size: 0.7rem; margin-top: 5px;">${isEn ? ageRangeEn(dy) : dy.ageRange}</div>
                     ${isCurrent ? `<div style="font-size: 0.7rem; margin-top: 3px;">← ${nowLabel}</div>` : ''}
                 </div>
             `;
